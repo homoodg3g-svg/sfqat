@@ -1,0 +1,28 @@
+services:
+  app:
+    build: .
+    container_name: safqat_app
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    env_file: .env
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: postgres:16-alpine
+    container_name: safqat_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: safqat
+      POSTGRES_USER: safqat
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-safqat_dev_password}
+    volumes:
+      - safqat_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U safqat -d safqat"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+volumes:
+  safqat_postgres_data:
